@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>EduCloud — панель преподавателя</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem}
+label{display:block;margin-top:.8rem}input,select,textarea,button{width:100%;padding:.5rem;box-sizing:border-box}
+button{margin-top:1rem;cursor:pointer}#out{margin-top:1rem;white-space:pre-wrap}</style></head>
+<body>
+<h1>EduCloud: загрузка материала</h1>
+<label>Ключ преподавателя<input id="key" type="password"></label>
+<label>Папка<select id="folder"><option>Лекции</option><option>Лабораторные работы</option>
+<option>Проекты</option><option>Отчёты</option><option>Архив</option></select></label>
+<label>Предмет<input id="subject" value="Основы облачных технологий"></label>
+<label>Теги<input id="tags"></label>
+<label>Описание<textarea id="desc"></textarea></label>
+<label>Файл<input id="file" type="file"></label>
+<button id="go">Загрузить и уведомить студентов</button>
+<div id="out"></div>
+<script>
+document.getElementById('go').onclick = async () => {
+  const out = document.getElementById('out');
+  const f = document.getElementById('file').files[0];
+  if (!f) { out.textContent = 'Выберите файл'; return; }
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('folder', document.getElementById('folder').value);
+  fd.append('subject', document.getElementById('subject').value);
+  fd.append('tags', document.getElementById('tags').value);
+  fd.append('description', document.getElementById('desc').value);
+  out.textContent = 'Загрузка...';
+  try {
+    const r = await fetch('/api/upload', {method:'POST', body: fd,
+      headers: {'X-Teacher-Key': document.getElementById('key').value}});
+    const j = await r.json();
+    out.textContent = r.ok ? `Готово. Файл #${j.file_id}, уведомлений: ${j.notified}` : `Ошибка: ${j.detail}`;
+  } catch (e) { out.textContent = 'Ошибка сети: ' + e; }
+};
+</script></body></html>

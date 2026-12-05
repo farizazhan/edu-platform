@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>EduCloud Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:.4rem;text-align:left}</style></head>
+<body>
+<h1>EduCloud — образовательная облачная платформа</h1>
+<p>Nextcloud + PostgreSQL + Telegram-бот + FastAPI, развёртывание через Docker Compose, CI/CD — GitHub Actions.</p>
+<h2>Архитектура</h2>
+<pre class="mermaid">
+flowchart LR
+  T[Преподаватель: веб-панель] --> A[FastAPI]
+  A -->|WebDAV| N[Nextcloud]
+  A -->|SQL| D[(PostgreSQL)]
+  A -->|Bot API| B[Telegram-бот]
+  B --> S[Студент]
+  S -->|/files /find /homework| B
+  B --> D
+</pre>
+<h2>Роли</h2>
+<table><tr><th>Роль</th><th>Права</th></tr>
+<tr><td>admin</td><td>полный доступ</td></tr>
+<tr><td>teacher</td><td>загрузка, редактирование, просмотр</td></tr>
+<tr><td>student</td><td>просмотр, скачивание, уведомления</td></tr></table>
+<h2>ER-модель</h2>
+<pre class="mermaid">
+erDiagram
+  ROLES ||--o{ USERS : has
+  USERS ||--o{ FILES : owns
+  FILES ||--|| FILE_METADATA : describes
+  USERS ||--o{ ACCESS_LOGS : makes
+  FILES ||--o{ ACCESS_LOGS : in
+</pre>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:true});
+</script>
+</body></html>
